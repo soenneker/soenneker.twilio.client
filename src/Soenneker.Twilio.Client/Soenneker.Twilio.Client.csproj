@@ -47,7 +47,7 @@
 
     <ItemGroup>
         <PackageReference Include="Soenneker.Asyncs.Initializers" Version="11.0.151" />
-        <PackageReference Include="Twilio" Version="8.2.0" />
+        <PackageReference Include="Twilio" Version="8.2.1" />
         <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.920" />
     </ItemGroup>
 </Project>
