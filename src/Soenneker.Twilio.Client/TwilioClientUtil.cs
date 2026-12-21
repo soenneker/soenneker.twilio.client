@@ -12,29 +12,33 @@ namespace Soenneker.Twilio.Client;
 /// <inheritdoc cref="ITwilioClientUtil" />
 public sealed class TwilioClientUtil : ITwilioClientUtil
 {
-    private readonly AsyncInitializer _client;
+    private readonly AsyncInitializer<TwilioClientUtil> _client;
+    private (IConfiguration Configuration, ILogger<TwilioClientUtil> Logger) _settings;
 
     public TwilioClientUtil(IConfiguration configuration, ILogger<TwilioClientUtil> logger)
     {
-        _client = new AsyncInitializer(() =>
+        _settings = (configuration, logger);
+        _client = new AsyncInitializer<TwilioClientUtil>(static provider =>
         {
-            logger.LogDebug("Initializing Twilio client...");
+            if (provider._settings.Logger.IsEnabled(LogLevel.Debug))
+                provider._settings.Logger.LogDebug("Initializing Twilio client...");
 
-            var accountSid = configuration.GetStringStrict("Twilio:AccountSid");
-            var authToken = configuration.GetStringStrict("Twilio:AuthToken");
+            var accountSid = provider._settings.Configuration.GetStringStrict("Twilio:AccountSid");
+            var authToken = provider._settings.Configuration.GetStringStrict("Twilio:AuthToken");
 
             TwilioClient.Init(accountSid, authToken);
+            provider._settings = default;
         });
     }
 
     public void InitSync(CancellationToken cancellationToken = default)
     {
-        _client.InitSync(cancellationToken);
+        _client.InitSync(this, cancellationToken);
     }
 
     public ValueTask Init(CancellationToken cancellationToken = default)
     {
-        return _client.Init(cancellationToken);
+        return _client.Init(this, cancellationToken);
     }
 
     /// <summary>
